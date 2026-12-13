@@ -1,0 +1,7 @@
+把你们的照片放在这个文件夹里！
+例如：
+- avatar-lxf.jpg  (lxf 的头像)
+- avatar-zx.jpg   (zx 的头像)
+- photo-01.jpg ~ photo-06.jpg  (相册照片)
+
+放好后，在 js/data.js 中把对应的 src 改为 "assets/photos/你的文件名.jpg" 即可。

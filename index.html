@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="day">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>lxf ♥ zx · 我们的浪漫星球</title>
+  <meta name="description" content="lxf 与 zx 的专属情侣纪念网站：珍藏照片、记录时光事件、心愿清单、时空情书与双人浪漫小游戏。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 恋爱口令门禁遮罩 -->
+  <div class="love-gate" id="loveGate" hidden aria-modal="true" role="dialog">
+    <div class="gate-card glass-card" id="gateCard">
+      <div class="gate-monogram">lxf <span>♥</span> zx</div>
+      <h2 class="gate-title">老猪 & 小猪的秘密星球</h2>
+      <p class="gate-desc">请选择你的专属身份并输入恋爱口令进入</p>
+
+      <div class="gate-identity" id="gateIdentityGroup">
+        <button type="button" class="identity-option active" data-user="lxf">
+          <span class="id-emoji">🧸</span>
+          <strong>老猪</strong>
+          <small>lxf</small>
+        </button>
+        <button type="button" class="identity-option" data-user="zx">
+          <span class="id-emoji">🎀</span>
+          <strong>小猪</strong>
+          <small>zx</small>
+        </button>
+      </div>
+
+      <form class="gate-form" id="gateForm">
+        <input type="password" id="gatePassInput" placeholder="输入恋爱专属口令..." autocomplete="off" required />
+        <button type="submit" class="btn-primary">推开浪漫之门 ♥</button>
+      </form>
+      <p class="gate-hint" id="gateHint">提示：我们在一起的纪念日 4 位数字（MMdd）</p>
+      <p class="gate-error" id="gateError" hidden></p>
+    </div>
+  </div>
+
+  <!-- 浪漫背景画布（花瓣 / 星夜粒子） -->
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+
+  <!-- 顶部悬浮导航栏 -->
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="brand" aria-label="返回顶部">
+        <span class="brand-monogram">lxf</span>
+        <span class="brand-heart" aria-hidden="true">♥</span>
+        <span class="brand-monogram">zx</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="主导航">
+        <a href="#couple" class="nav-link">恋爱档案</a>
+        <a href="#gallery" class="nav-link">光影相册</a>
+        <a href="#timeline" class="nav-link">时光轴</a>
+        <a href="#wishes" class="nav-link">心愿清单</a>
+        <a href="#footprints" class="nav-link">足迹地图</a>
+        <a href="#games" class="nav-link">双人游戏</a>
+        <a href="#letters" class="nav-link">情书与留言</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="identity-chip" id="navIdentityChip" title="点击切换当前身份（老猪 / 小猪）">
+          <span id="navIdentityEmoji">🧸</span>
+          <span id="navIdentityName">老猪</span>
+        </button>
+        <button class="icon-btn" id="petalsToggle" title="开启/关闭浪漫飘落特效" aria-label="切换飘落特效">
+          🌸
+        </button>
+        <button class="icon-btn" id="themeToggle" title="切换暖阳樱粉 / 星夜微光模式" aria-label="切换日夜模式">
+          🌙
+        </button>
+        <button class="icon-btn" id="lockGateBtn" title="锁定口令门禁" aria-label="锁定门禁">
+          🔒
+        </button>
+        <button class="icon-btn" id="settingsBtn" title="自定义纪念日与备份数据" aria-label="设置与数据管理">
+          ⚙️
+        </button>
+        <button class="hamburger" id="hamburgerBtn" aria-label="打开菜单" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== 1. 浪漫首页 Hero ==================== -->
+    <section class="hero" id="home">
+      <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
+
+      <div class="container hero-content">
+        <div class="hero-badge reveal">
+          <span class="pulse-dot"></span>
+          <span>OUR LITTLE UNIVERSE · 专属浪漫空间</span>
+        </div>
+
+        <h1 class="hero-title reveal">
+          <span class="couple-name">lxf</span>
+          <span class="hero-heart-wrap" id="heroHeartBtn" title="点一下送出心动！">
+            <span class="hero-heart">♥</span>
+          </span>
+          <span class="couple-name">zx</span>
+        </h1>
+
+        <p class="hero-subtitle reveal" id="heroSubtitle">
+          收藏每一次心动、每一帧光影，与你共赴岁岁年年
+        </p>
+
+        <!-- 相爱实时计时器 -->
+        <div class="love-timer-card glass-card reveal">
+          <div class="timer-label">
+            <span>我们已经携手走过</span>
+            <button class="inline-edit-btn" id="editStartDateBtn" title="修改纪念日起始时间">✎ 修改日期</button>
+          </div>
+          <div class="timer-grid" id="loveTimer">
+            <div class="timer-unit">
+              <span class="timer-num" id="tDays">0</span>
+              <span class="timer-text">天</span>
+            </div>
+            <div class="timer-sep">:</div>
+            <div class="timer-unit">
+              <span class="timer-num" id="tHours">00</span>
+              <span class="timer-text">时</span>
+            </div>
+            <div class="timer-sep">:</div>
+            <div class="timer-unit">
+              <span class="timer-num" id="tMinutes">00</span>
+              <span class="timer-text">分</span>
+            </div>
+            <div class="timer-sep">:</div>
+            <div class="timer-unit">
+              <span class="timer-num" id="tSeconds">00</span>
+              <span class="timer-text">秒</span>
+            </div>
+          </div>
+          <div class="timer-since" id="timerSinceText">始于 2025 年 6 月 29 日 · 每一秒都算数</div>
+        </div>
+
+        <!-- 每日情话盲盒 -->
+        <div class="quote-bar glass-card reveal">
+          <span class="quote-mark">“</span>
+          <p class="quote-text" id="dailyQuote">正在拆开今日份心动情话...</p>
+          <button class="btn-soft btn-sm" id="nextQuoteBtn" title="换一句情话">✨ 换一句</button>
+        </div>
+
+        <!-- 快速入口 -->
+        <div class="hero-cta reveal">
+          <a href="#gallery" class="btn-primary">浏览我们的相册</a>
+          <a href="#games" class="btn-outline">🎮 玩双人小游戏</a>
+        </div>
+      </div>
+
+      <a href="#couple" class="scroll-hint" aria-label="向下滚动">
+        <span>向下探索我们的故事</span>
+        <span class="scroll-arrow">↓</span>
+      </a>
+    </section>
+
+    <!-- ==================== 2. 恋爱档案与纪念日倒计时 ==================== -->
+    <section class="section" id="couple">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">ABOUT US</span>
+          <h2 class="section-title">关于 lxf 与 zx</h2>
+          <p class="section-desc">两个独立的灵魂，在人海里恰好认出了彼此</p>
+        </div>
+
+        <div class="couple-cards" id="coupleCards">
+          <!-- JS 动态渲染 -->
+        </div>
+
+        <!-- 重要纪念日倒计时 -->
+        <div class="milestone-strip reveal">
+          <div class="strip-head">
+            <h3>🗓️ 即将到来的纪念日与百天里程碑</h3>
+            <span class="strip-sub" id="nextHundredHint">计算中...</span>
+          </div>
+          <div class="anniversary-grid" id="anniversaryGrid">
+            <!-- JS 动态渲染 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 光影相册墙 ==================== -->
+    <section class="section section-tinted" id="gallery">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">OUR MEMORIES</span>
+          <h2 class="section-title">光影相册墙</h2>
+          <p class="section-desc">
+            当前为浪漫占位相框，后续把照片放进 <code>assets/photos/</code> 即可一键点亮；现在也可以直接点击下方按钮在本地预览上传！
+          </p>
+        </div>
+
+        <div class="gallery-toolbar reveal">
+          <div class="filter-pills" id="galleryFilters">
+            <!-- JS 动态生成分类 -->
+          </div>
+          <div class="gallery-actions">
+            <label class="btn-soft btn-sm upload-label" title="选择本地照片立即预览到相册中">
+              📷 本地预览添加照片
+              <input type="file" id="photoUploadInput" accept="image/*" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="polaroid-grid" id="galleryGrid">
+          <!-- JS 动态渲染拍立得卡片 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 时光事件轴 ==================== -->
+    <section class="section" id="timeline">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">LOVE TIMELINE</span>
+          <h2 class="section-title">时光事件轴</h2>
+          <p class="section-desc">把那些闪闪发光的日子串联成诗，记录只属于我们的里程碑</p>
+          <div class="section-cta-wrap">
+            <button class="btn-primary btn-sm" id="openAddEventBtn">＋ 记录新的时光事件</button>
+          </div>
+        </div>
+
+        <div class="timeline-wrapper" id="timelineList">
+          <!-- JS 动态渲染 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 恋爱心愿清单 ==================== -->
+    <section class="section section-tinted" id="wishes">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">BUCKET LIST</span>
+          <h2 class="section-title">想和你一起做的 100 件小事</h2>
+          <p class="section-desc">每完成一件，就亲手点亮一颗星，攒满一整个浪漫宇宙</p>
+        </div>
+
+        <div class="wish-panel glass-card reveal">
+          <div class="wish-progress-head">
+            <div>
+              <strong id="wishProgressText">已点亮 0 / 0 件小事</strong>
+              <span class="muted-text" id="wishPercentText">0%</span>
+            </div>
+            <div class="wish-filter-group">
+              <button class="pill active" data-wish-filter="all">全部</button>
+              <button class="pill" data-wish-filter="todo">待解锁</button>
+              <button class="pill" data-wish-filter="done">已完成</button>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" id="wishProgressFill" style="width: 0%"></div>
+          </div>
+
+          <form class="wish-add-form" id="wishAddForm">
+            <input type="text" id="wishInput" placeholder="写下想和 TA 一起做的新心愿，例如：一起去冰岛看极光..." required maxlength="60" />
+            <select id="wishCategory" aria-label="心愿分类">
+              <option value="浪漫">浪漫</option>
+              <option value="旅行">旅行</option>
+              <option value="日常">日常</option>
+              <option value="纪念">纪念</option>
+            </select>
+            <button type="submit" class="btn-primary btn-sm">加入清单</button>
+          </form>
+
+          <ul class="wish-grid" id="wishGrid">
+            <!-- JS 动态渲染 -->
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 足迹地图 ==================== -->
+    <section class="section" id="footprints">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">OUR FOOTPRINTS</span>
+          <h2 class="section-title">浪漫足迹与心愿地图</h2>
+          <p class="section-desc">点击地图上的光点，看看我们走过的城市与下一站想去的地方</p>
+        </div>
+
+        <div class="footprint-layout reveal">
+          <div class="footprint-map-card glass-card">
+            <div class="map-canvas" id="footprintMap">
+              <!-- 装饰性星轨经纬背景 -->
+              <svg class="map-bg-svg" viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#e88d9a" stop-opacity="0.7" />
+                    <stop offset="100%" stop-color="#c9a063" stop-opacity="0.7" />
+                  </linearGradient>
+                </defs>
+                <g class="map-grid-lines">
+                  <line x1="0" y1="125" x2="800" y2="125" />
+                  <line x1="0" y1="250" x2="800" y2="250" />
+                  <line x1="0" y1="375" x2="800" y2="375" />
+                  <line x1="200" y1="0" x2="200" y2="500" />
+                  <line x1="400" y1="0" x2="400" y2="500" />
+                  <line x1="600" y1="0" x2="600" y2="500" />
+                </g>
+                <path id="footprintRoutePath" d="" fill="none" stroke="url(#routeGrad)" stroke-width="2" stroke-dasharray="6 6" />
+              </svg>
+              <div class="map-pins" id="mapPins"></div>
+            </div>
+            <div class="map-legend">
+              <span><i class="dot dot-visited"></i> 已一起去过</span>
+              <span><i class="dot dot-dream"></i> 约定想去的地方</span>
+            </div>
+          </div>
+
+          <div class="footprint-detail glass-card" id="footprintDetail">
+            <!-- JS 渲染选中的城市卡片 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. 双人互动小游戏乐园 ==================== -->
+    <section class="section section-tinted" id="games">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">COUPLE ARCADE</span>
+          <h2 class="section-title">lxf & zx 双人小游戏乐园</h2>
+          <p class="section-desc">无聊的时候、约会纠结的时候、想升温感情的时候，随时来玩一局吧</p>
+        </div>
+
+        <div class="game-tabs reveal" role="tablist" aria-label="双人小游戏切换">
+          <button class="game-tab active" data-game="quiz" role="tab" aria-selected="true">💘 灵魂默契考验</button>
+          <button class="game-tab" data-game="wheel" role="tab" aria-selected="false">🎡 约会大转盘</button>
+          <button class="game-tab" data-game="memory" role="tab" aria-selected="false">🃏 心跳记忆翻牌</button>
+          <button class="game-tab" data-game="cards" role="tab" aria-selected="false">🎁 真心话 / 兑换券盲盒</button>
+        </div>
+
+        <div class="game-stage glass-card reveal">
+          <!-- 游戏 1：灵魂默契考验 -->
+          <div class="game-panel active" id="game-quiz">
+            <div class="quiz-box" id="quizContainer">
+              <!-- JS 渲染流程 -->
+            </div>
+          </div>
+
+          <!-- 游戏 2：约会大转盘 -->
+          <div class="game-panel" id="game-wheel">
+            <div class="wheel-layout">
+              <div class="wheel-visual">
+                <div class="wheel-pointer" aria-hidden="true">▼</div>
+                <canvas id="wheelCanvas" width="360" height="360"></canvas>
+                <button class="wheel-center-btn" id="spinWheelBtn">转动</button>
+              </div>
+              <div class="wheel-controls">
+                <h3>再也不纠结！交给浪漫转盘决定</h3>
+                <div class="wheel-presets" id="wheelPresets"></div>
+                <div class="wheel-result-box" id="wheelResult">点击中间「转动」按钮，看看命运的安排 ✨</div>
+                <form class="wheel-add-form" id="wheelAddForm">
+                  <input type="text" id="wheelNewItem" placeholder="自定义添加选项（如：吃寿喜烧）" maxlength="16" required />
+                  <button type="submit" class="btn-soft btn-sm">＋ 添加</button>
+                </form>
+                <div class="wheel-tags" id="wheelTags"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 游戏 3：心跳记忆翻牌 -->
+          <div class="game-panel" id="game-memory">
+            <div class="memory-head">
+              <div>
+                <h3>心跳记忆翻牌</h3>
+                <p class="muted-text">两两配对所有浪漫元素，比比看谁的记忆力更厉害（后续还可换成你们的情侣照！）</p>
+              </div>
+              <div class="memory-stats">
+                <span>步数：<strong id="memMoves">0</strong></span>
+                <span>配对：<strong id="memPairs">0 / 8</strong></span>
+                <span>用时：<strong id="memTimer">00:00</strong></span>
+                <button class="btn-soft btn-sm" id="memRestartBtn">🔄 重新开始</button>
+              </div>
+            </div>
+            <div class="memory-board" id="memoryBoard"></div>
+            <div class="memory-win-banner" id="memoryWinBanner" hidden></div>
+          </div>
+
+          <!-- 游戏 4：恋爱抽签盲盒（真心话 / 大冒险 / 兑换券） -->
+          <div class="game-panel" id="game-cards">
+            <div class="cards-intro">
+              <h3>浪漫抽签盲盒</h3>
+              <p class="muted-text">选择一个牌组，点击卡牌翻转揭晓今日专属心动任务或恋爱兑换券</p>
+              <div class="deck-switcher">
+                <button class="pill active" data-deck="truth">💬 温柔真心话</button>
+                <button class="pill" data-deck="dare">🔥 心动大冒险</button>
+                <button class="pill" data-deck="coupon">🎟️ 恋爱兑换券</button>
+              </div>
+            </div>
+
+            <div class="tarot-stage">
+              <div class="tarot-card" id="tarotCard" tabindex="0" role="button" aria-label="点击抽取并翻转卡片">
+                <div class="tarot-face tarot-front">
+                  <div class="tarot-ornament">✦ ♥ ✦</div>
+                  <div class="tarot-front-title" id="tarotDeckLabel">温柔真心话</div>
+                  <p class="tarot-front-hint">轻触卡牌 · 揭晓浪漫盲盒</p>
+                  <div class="tarot-monogram">lxf & zx</div>
+                </div>
+                <div class="tarot-face tarot-back">
+                  <span class="tarot-tag" id="tarotResultTag">温柔真心话</span>
+                  <h4 class="tarot-result-title" id="tarotResultTitle"></h4>
+                  <p class="tarot-result-text" id="tarotResultText"></p>
+                  <span class="tarot-footer">点击下方按钮再抽一张 ♥</span>
+                </div>
+              </div>
+
+              <div class="tarot-actions">
+                <button class="btn-primary" id="drawCardBtn">✨ 抽取一张盲盒卡</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. 时空情书 & 悄悄话留言墙 ==================== -->
+    <section class="section" id="letters">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">LETTERS & NOTES</span>
+          <h2 class="section-title">情书信箱与悄悄话墙</h2>
+          <p class="section-desc">有些话当面不好意思说，就折进信封、贴在墙上，留给时光慢慢读</p>
+        </div>
+
+        <!-- 情书信封区 -->
+        <div class="envelopes-grid reveal" id="envelopesGrid">
+          <!-- JS 动态渲染 -->
+        </div>
+
+        <!-- 悄悄话便利贴 -->
+        <div class="notes-section reveal">
+          <div class="notes-head">
+            <h3>📌 恋爱悄悄话便利贴</h3>
+            <p class="muted-text">随时给对方留下一张甜甜的便利贴（保存在当前浏览器，也可导出备份）</p>
+          </div>
+
+          <form class="note-form glass-card" id="noteForm">
+            <div class="note-form-row">
+              <div class="author-toggle">
+                <label class="radio-pill">
+                  <input type="radio" name="noteAuthor" value="lxf" checked />
+                  <span>我是 lxf</span>
+                </label>
+                <label class="radio-pill">
+                  <input type="radio" name="noteAuthor" value="zx" />
+                  <span>我是 zx</span>
+                </label>
+              </div>
+              <div class="color-picker" aria-label="选择便签颜色">
+                <label class="color-dot dot-rose"><input type="radio" name="noteColor" value="rose" checked /><span></span></label>
+                <label class="color-dot dot-peach"><input type="radio" name="noteColor" value="peach" /><span></span></label>
+                <label class="color-dot dot-lavender"><input type="radio" name="noteColor" value="lavender" /><span></span></label>
+                <label class="color-dot dot-mint"><input type="radio" name="noteColor" value="mint" /><span></span></label>
+              </div>
+            </div>
+            <div class="note-input-row">
+              <input type="text" id="noteTextInput" placeholder="想对 TA 说点什么悄悄话呢..." maxlength="140" required />
+              <button type="submit" class="btn-primary btn-sm">贴上悄悄话 ♥</button>
+            </div>
+          </form>
+
+          <div class="notes-wall" id="notesWall">
+            <!-- JS 动态渲染 -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-monogram">lxf ♥ zx</div>
+      <p id="footerNote">Made with endless love for lxf & zx</p>
+      <p class="footer-sub">愿我们永远热恋，永远有说不完的话与走不完的路</p>
+    </div>
+  </footer>
+
+  <!-- 悬浮音乐唱片播放器 -->
+  <div class="music-widget glass-card" id="musicWidget">
+    <button class="vinyl-btn" id="musicToggleBtn" title="播放 / 暂停浪漫背景音乐" aria-label="播放背景音乐">
+      <span class="vinyl-disc" id="vinylDisc">
+        <span class="vinyl-center">♥</span>
+      </span>
+    </button>
+    <div class="music-meta">
+      <div class="music-title" id="musicTitle">星光八音盒</div>
+      <div class="music-status" id="musicStatus">点击唱片开启浪漫旋律</div>
+    </div>
+  </div>
+
+  <!-- 照片灯箱 Modal -->
+  <div class="modal-backdrop" id="lightboxModal" hidden aria-modal="true" role="dialog">
+    <div class="lightbox-dialog">
+      <button class="modal-close" id="closeLightbox" aria-label="关闭灯箱">✕</button>
+      <button class="lightbox-nav prev" id="lbPrev" aria-label="上一张">‹</button>
+      <div class="lightbox-body" id="lightboxBody"></div>
+      <button class="lightbox-nav next" id="lbNext" aria-label="下一张">›</button>
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+  </div>
+
+  <!-- 情书拆阅 Modal -->
+  <div class="modal-backdrop" id="letterModal" hidden aria-modal="true" role="dialog">
+    <div class="letter-paper">
+      <button class="modal-close" id="closeLetterModal" aria-label="关闭情书">✕</button>
+      <div class="letter-paper-head">
+        <span class="letter-seal-badge" id="letterModalSeal">♥</span>
+        <h3 id="letterModalTitle"></h3>
+        <div class="letter-meta-line" id="letterModalMeta"></div>
+      </div>
+      <div class="letter-paper-body" id="letterModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 新增时光事件 Modal -->
+  <div class="modal-backdrop" id="eventModal" hidden aria-modal="true" role="dialog">
+    <div class="form-dialog glass-card">
+      <button class="modal-close" id="closeEventModal" aria-label="关闭弹窗">✕</button>
+      <h3>✨ 记录一个新的时光事件</h3>
+      <form id="addEventForm" class="styled-form">
+        <label>
+          <span>事件日期</span>
+          <input type="date" id="evtDate" required />
+        </label>
+        <label>
+          <span>事件标题</span>
+          <input type="text" id="evtTitle" placeholder="例如：一起去迪士尼看烟花" maxlength="40" required />
+        </label>
+        <div class="form-row-2">
+          <label>
+            <span>地点</span>
+            <input type="text" id="evtLocation" placeholder="例如：上海" maxlength="20" />
+          </label>
+          <label>
+            <span>心情标签</span>
+            <select id="evtTag">
+              <option value="心动时刻">💘 心动时刻</option>
+              <option value="旅行">✈️ 旅行</option>
+              <option value="纪念日">🎂 纪念日</option>
+              <option value="日常">🌷 日常</option>
+              <option value="美食">🍲 美食</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          <span>那天的故事</span>
+          <textarea id="evtDesc" rows="3" placeholder="写下当天最想珍藏的细节或感受..." required></textarea>
+        </label>
+        <button type="submit" class="btn-primary">保存到时光轴 ♥</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 设置与数据备份 Modal -->
+  <div class="modal-backdrop" id="settingsModal" hidden aria-modal="true" role="dialog">
+    <div class="form-dialog glass-card">
+      <button class="modal-close" id="closeSettingsModal" aria-label="关闭设置">✕</button>
+      <h3>⚙️ 恋爱空间设置与云端同步</h3>
+      <form id="settingsForm" class="styled-form">
+        <label>
+          <span>在一起的纪念日期</span>
+          <input type="datetime-local" id="settingStartDate" required />
+        </label>
+        <button type="submit" class="btn-primary">更新恋爱计时器</button>
+      </form>
+
+      <hr class="modal-divider" />
+
+      <!-- GitHub Gist 纯免费双电脑云端同步 -->
+      <div class="cloud-sync-box">
+        <h4 style="margin:0 0 6px;font-family:var(--font-serif);">☁️ 双电脑云端聊天同步（纯 GitHub 免费方案）</h4>
+        <p class="muted-text" style="margin:0 0 12px;font-size:0.82rem;">
+          部署到 GitHub Pages 后，只需填入仅含 <code>gist</code> 权限的 GitHub Token，即可让两台电脑/手机永久共享聊天记录、戳一戳、爱心雨和时光事件！（密钥只保存在你本地浏览器，绝不公开）
+        </p>
+        <form id="cloudSyncForm" class="styled-form">
+          <label>
+            <span>GitHub Token（或直接粘贴另一半发来的同步配置码）</span>
+            <input type="password" id="gistTokenInput" placeholder="ghp_xxx... 或直接粘贴同步配置码" autocomplete="off" />
+          </label>
+          <label>
+            <span>云端存档 ID（首次使用可留空，系统会自动帮你创建私密存档）</span>
+            <input type="text" id="gistIdInput" placeholder="首次留空自动创建；第二台电脑自动填入" autocomplete="off" />
+          </label>
+          <div class="settings-btn-row" style="margin-top:4px;">
+            <button type="submit" class="btn-primary btn-sm" id="cloudConnectBtn">☁️ 保存并开启云同步</button>
+            <button type="button" class="btn-soft btn-sm" id="copySyncCodeBtn" hidden>📋 复制同步码发给 TA</button>
+            <button type="button" class="btn-outline btn-sm" id="disconnectCloudBtn" hidden>断开云同步</button>
+          </div>
+          <div class="muted-text" id="cloudSyncMsg" style="font-size:0.8rem;"></div>
+        </form>
+      </div>
+
+      <hr class="modal-divider" />
+      <div class="settings-tools">
+        <p class="muted-text">本地备份与恢复：</p>
+        <div class="settings-btn-row">
+          <button class="btn-soft btn-sm" id="exportDataBtn">📥 导出记忆备份 (JSON)</button>
+          <button class="btn-outline btn-sm" id="resetDataBtn">↺ 恢复默认模板数据</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 悬浮双人互动 & 聊天小窗口（右下角） -->
+  <div class="chat-dock" id="chatDock">
+    <!-- 快捷互动条（无需打开窗口也能直接戳一戳、发爱心） -->
+    <div class="quick-interact-bar">
+      <button class="quick-fab" id="quickPokeBtn" title="戳一戳另一半">
+        <span>👉</span>
+        <small>戳一戳</small>
+      </button>
+      <button class="quick-fab heart-fab" id="quickHeartBtn" title="发送满屏爱心雨 · 想你啦">
+        <span>💖</span>
+        <small>想你啦</small>
+      </button>
+      <button class="chat-launcher" id="chatToggleBtn" aria-label="打开双人聊天小窗口">
+        <span class="sync-dot" id="syncDot" title="同步连接状态"></span>
+        <span class="launcher-icon">💬</span>
+        <span class="launcher-text">悄悄聊</span>
+        <span class="unread-badge" id="chatUnreadBadge" hidden>0</span>
+      </button>
+    </div>
+
+    <!-- 展开的浪漫聊天小窗口 -->
+    <section class="chat-window glass-card" id="chatWindow" hidden aria-label="老猪与小猪专属聊天室">
+      <header class="chat-header">
+        <div class="chat-head-left">
+          <div class="chat-title-row">
+            <strong>老猪 ♥ 小猪 专属小窗</strong>
+            <span class="sync-pill" id="syncStatusPill">本地模式</span>
+          </div>
+          <div class="chat-stats-row">
+            <span>👉 互戳 <strong id="statPokes">0</strong></span>
+            <span>·</span>
+            <span>💖 想你 <strong id="statHearts">0</strong></span>
+          </div>
+        </div>
+        <div class="chat-head-actions">
+          <button class="chat-mini-btn" id="chatSoundBtn" title="开启/静音提示音">🔔</button>
+          <button class="chat-mini-btn" id="chatSwitchUserBtn" title="切换发送身份">⇄</button>
+          <button class="chat-mini-btn" id="chatCloseBtn" title="收起小窗">✕</button>
+        </div>
+      </header>
+
+      <!-- 快捷浪漫互动按钮区 -->
+      <div class="chat-action-strip">
+        <button type="button" class="action-chip" id="chatPokeBtn">👉 戳一戳 TA</button>
+        <button type="button" class="action-chip" id="chatHeartBtn">💖 发射爱心雨</button>
+        <button type="button" class="action-chip" id="chatHugBtn">🫂 抱抱充电</button>
+      </div>
+
+      <!-- 消息记录流 -->
+      <div class="chat-messages" id="chatMessages"></div>
+
+      <!-- 快捷表情栏 -->
+      <div class="chat-emoji-bar" id="chatEmojiBar">
+        <button type="button" data-emoji="❤️">❤️</button>
+        <button type="button" data-emoji="🥰">🥰</button>
+        <button type="button" data-emoji="😘">😘</button>
+        <button type="button" data-emoji="🐷">🐷</button>
+        <button type="button" data-emoji="🫂">🫂</button>
+        <button type="button" data-emoji="🌹">🌹</button>
+        <button type="button" data-emoji="🧋">🧋</button>
+        <button type="button" data-emoji="✨">✨</button>
+        <button type="button" data-emoji="🥺">🥺</button>
+        <button type="button" data-emoji="🌙">🌙</button>
+      </div>
+
+      <!-- 输入框 -->
+      <form class="chat-input-form" id="chatForm">
+        <span class="chat-sender-tag" id="chatSenderTag">老猪</span>
+        <input type="text" id="chatInput" placeholder="给 TA 发一句悄悄话..." maxlength="300" autocomplete="off" />
+        <button type="submit" class="chat-send-btn" aria-label="发送消息">发送</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- 收到戳一戳时的浪漫居中横幅 -->
+  <div class="poke-banner" id="pokeBanner" hidden></div>
+
+  <!-- 全局轻提示 Toast -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/games.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/realtime.js"></script>
+</body>
+</html>
