@@ -366,14 +366,70 @@
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
+      // 农历生日 2025-2035 精确公历对照表（兜底保障）
+      const LUNAR_FALLBACK_MAP = {
+        "05-18": [
+          "2025-06-13", "2026-07-02", "2027-06-22", "2028-06-10",
+          "2029-06-29", "2030-06-18", "2031-07-07", "2032-06-25",
+          "2033-06-14", "2034-07-03", "2035-06-23"
+        ],
+        "01-24": [
+          "2025-02-21", "2026-03-12", "2027-03-01", "2028-02-18",
+          "2029-03-08", "2030-02-26", "2031-02-15", "2032-03-05",
+          "2033-02-23", "2034-03-14", "2035-03-03"
+        ]
+      };
+
+      function getNextLunarDate(lunarMonth, lunarDay, fromDate) {
+        // 优先使用浏览器内置中国农历算法（ICU en-u-ca-chinese），支持任意年份
+        try {
+          const fmt = new Intl.DateTimeFormat("en-u-ca-chinese", {
+            month: "numeric",
+            day: "numeric"
+          });
+          for (let offset = 0; offset <= 390; offset++) {
+            const d = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate() + offset);
+            const parts = fmt.formatToParts(d);
+            const mPart = (parts.find((p) => p.type === "month") || {}).value || "";
+            const dPart = (parts.find((p) => p.type === "day") || {}).value || "";
+            if (mPart === String(lunarMonth) && Number(dPart) === lunarDay) {
+              return d;
+            }
+          }
+        } catch (_) {}
+
+        // 若极旧环境不支持中国农历 Intl，使用精确对照表兜底
+        const key = `${String(lunarMonth).padStart(2, "0")}-${String(lunarDay).padStart(2, "0")}`;
+        const list = LUNAR_FALLBACK_MAP[key];
+        if (list) {
+          for (const iso of list) {
+            const [y, m, d] = iso.split("-").map(Number);
+            const dt = new Date(y, m - 1, d);
+            if (dt >= fromDate) return dt;
+          }
+        }
+        return new Date(fromDate.getFullYear(), lunarMonth - 1, lunarDay);
+      }
+
       const items = (baseCfg.anniversaries || []).map((a) => {
         const [mm, dd] = a.date.split("-").map(Number);
-        let target = new Date(today.getFullYear(), mm - 1, dd);
-        if (target < today) {
-          target = new Date(today.getFullYear() + 1, mm - 1, dd);
+        let target;
+        let formatted;
+
+        if (a.calendar === "lunar") {
+          target = getNextLunarDate(mm, dd, today);
+          const solarStr = `公历${target.getMonth() + 1}月${target.getDate()}日`;
+          formatted = `${a.lunarLabel || `农历${mm}月${dd}`} · ${solarStr}`;
+        } else {
+          target = new Date(today.getFullYear(), mm - 1, dd);
+          if (target < today) {
+            target = new Date(today.getFullYear() + 1, mm - 1, dd);
+          }
+          formatted = `${mm}月${dd}日`;
         }
+
         const diffDays = Math.round((target - today) / 86400000);
-        return { ...a, diffDays, formatted: `${mm}月${dd}日` };
+        return { ...a, diffDays, formatted };
       });
 
       items.sort((a, b) => a.diffDays - b.diffDays);

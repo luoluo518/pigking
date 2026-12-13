@@ -16,7 +16,7 @@ window.LOVE_CONFIG = {
       avatarEmoji: "🧸",
       bio: "世界很大，幸好遇见了你；往后余生，风雪是你，平淡也是你。",
       tags: ["温柔体贴", "拍照担当", "永远偏爱 zx"],
-      birthday: "05-20" // MM-DD 格式，用于生日倒计时
+      birthday: "农历五月十八"
     },
     personB: {
       name: "zx",
@@ -26,7 +26,7 @@ window.LOVE_CONFIG = {
       avatarEmoji: "🎀",
       bio: "和你在一起的每一天，都是藏在银河里的星星糖。",
       tags: ["可爱满分", "吃货搭子", "lxf 的头号宝贝"],
-      birthday: "09-18" // MM-DD 格式，用于生日倒计时
+      birthday: "农历正月廿四"
     },
     // 在一起的起始时间（格式：YYYY-MM-DDTHH:MM:SS）
     startDate: "2025-06-29T00:00:00",
@@ -60,17 +60,21 @@ window.LOVE_CONFIG = {
     },
     {
       title: "lxf 的生日",
-      date: "05-20",
+      date: "05-18",
+      calendar: "lunar", // 每年农历五月十八，自动换算当年公历日期并倒计时
+      lunarLabel: "农历五月十八",
       type: "annual",
       icon: "🎂",
-      note: "祝我的男孩/女孩岁岁平安"
+      note: "祝老猪岁岁平安，永远开心"
     },
     {
       title: "zx 的生日",
-      date: "09-18",
+      date: "01-24",
+      calendar: "lunar", // 每年农历正月廿四，自动换算当年公历日期并倒计时
+      lunarLabel: "农历正月廿四",
       type: "annual",
       icon: "🍰",
-      note: "要亲手为你点亮生日蜡烛"
+      note: "要亲手给小猪点亮生日蜡烛"
     },
     {
       title: "情人节",
